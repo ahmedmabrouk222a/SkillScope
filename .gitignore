@@ -16,6 +16,10 @@ frontend/*.tsbuildinfo
 # Cached dataset download (auto-generated on pipeline run)
 outputs/data_cache/
 
+# SQLite transient WAL/SHM files
+*.db-wal
+*.db-shm
+
 # OS & environment files
 .env
 .DS_Store

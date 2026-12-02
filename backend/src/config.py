@@ -21,6 +21,7 @@ MODELS_DIR: Path = OUTPUTS_DIR / "models"
 FIGURES_DIR: Path = OUTPUTS_DIR / "figures"
 REPORTS_DIR: Path = OUTPUTS_DIR / "reports"
 DATA_CACHE_DIR: Path = OUTPUTS_DIR / "data_cache"
+INDEX_DIR: Path = OUTPUTS_DIR / "index"
 
 CBOW_MODEL_PATH: Path = MODELS_DIR / "cbow.model"
 SKIPGRAM_MODEL_PATH: Path = MODELS_DIR / "skipgram.model"
@@ -28,8 +29,11 @@ CORPUS_STATS_PATH: Path = REPORTS_DIR / "corpus_stats.json"
 COMPARISON_CSV_PATH: Path = REPORTS_DIR / "comparison_table.csv"
 BENCHMARK_JSON_PATH: Path = REPORTS_DIR / "benchmark_data.json"
 ANALYSIS_MD_PATH: Path = REPORTS_DIR / "analysis_summary.md"
+JOBS_DB_PATH: Path = INDEX_DIR / "jobs.db"
+JOB_VECTORS_PATH: Path = INDEX_DIR / "job_vectors.npy"
+SKILL_STATS_PATH: Path = INDEX_DIR / "skill_stats.json"
 
-for _directory in (MODELS_DIR, FIGURES_DIR, REPORTS_DIR, DATA_CACHE_DIR):
+for _directory in (MODELS_DIR, FIGURES_DIR, REPORTS_DIR, DATA_CACHE_DIR, INDEX_DIR):
     _directory.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
@@ -133,6 +137,125 @@ TECH_SKILL_DOMAINS: Dict[str, List[str]] = {
         "objectivec",
     ],
 }
+
+# Additional high-signal tech tokens mapped to the 6 core domains for
+# comprehensive 220+ skill extraction across CV, JD, and 20k-job analytics
+EXTENDED_SKILL_DOMAIN_MAP: Dict[str, str] = {
+    # Frontend & UI / Web Tooling
+    "svelte": "Frontend", "nuxtjs": "Frontend", "gatsby": "Frontend", "ember": "Frontend",
+    "backbone": "Frontend", "jquery": "Frontend", "bootstrap": "Frontend", "less": "Frontend",
+    "stylus": "Frontend", "rxjs": "Frontend", "mobx": "Frontend", "ngrx": "Frontend",
+    "babel": "Frontend", "eslint": "Frontend", "prettier": "Frontend", "storybook": "Frontend",
+    "threejs": "Frontend", "d3": "Frontend", "webgl": "Frontend", "pwa": "Frontend",
+    "figma": "Frontend", "sketch": "Frontend", "photoshop": "Frontend", "illustrator": "Frontend",
+    "zeplin": "Frontend", "jest": "Frontend", "mocha": "Frontend", "karma": "Frontend",
+    "enzyme": "Frontend", "blazor": "Frontend", "wpf": "Frontend",
+    # Backend & APIs / Languages / Architecture
+    "python": "Backend", "java": "Backend", "golang": "Backend", "rust": "Backend",
+    "csharp": "Backend", "cplusplus": "Backend", "c": "Backend", "php": "Backend",
+    "elixir": "Backend", "erlang": "Backend", "haskell": "Backend", "clojure": "Backend",
+    "groovy": "Backend", "perl": "Backend", "lua": "Backend", "solidity": "Backend",
+    "web3": "Backend", "ethereum": "Backend", "blockchain": "Backend", "microservices": "Backend",
+    "springboot": "Backend", "hibernate": "Backend", "nestjs": "Backend", "koa": "Backend",
+    "tornado": "Backend", "aiohttp": "Backend", "celery": "Backend", "rabbitmq": "Backend",
+    "grpc": "Backend", "protobuf": "Backend", "soap": "Backend", "oauth": "Backend",
+    "oauth2": "Backend", "jwt": "Backend", "openid": "Backend", "keycloak": "Backend",
+    "symfony": "Backend", "codeigniter": "Backend", "yii": "Backend", "wordpress": "Backend",
+    "drupal": "Backend", "magento": "Backend", "shopify": "Backend", "aspnet": "Backend",
+    "entityframework": "Backend", "linq": "Backend", "wcf": "Backend", "maven": "Backend",
+    "gradle": "Backend", "lombok": "Backend", "micronaut": "Backend", "netty": "Backend",
+    "akka": "Backend", "swagger": "Backend", "openapi": "Backend", "postman": "Backend",
+    "apollo": "Backend", "relay": "Backend",
+    # AI / ML / Data Engineering & Analytics
+    "scala": "AI / ML / Data", "pyspark": "AI / ML / Data", "xgboost": "AI / ML / Data",
+    "catboost": "AI / ML / Data", "spacy": "AI / ML / Data", "nltk": "AI / ML / Data",
+    "bert": "AI / ML / Data", "transformers": "AI / ML / Data", "opencv": "AI / ML / Data",
+    "cuda": "AI / ML / Data", "mlflow": "AI / ML / Data", "kubeflow": "AI / ML / Data",
+    "scikit": "AI / ML / Data", "scipy": "AI / ML / Data", "matplotlib": "AI / ML / Data",
+    "seaborn": "AI / ML / Data", "plotly": "AI / ML / Data", "powerbi": "AI / ML / Data",
+    "looker": "AI / ML / Data", "qlik": "AI / ML / Data", "superset": "AI / ML / Data",
+    "dbt": "AI / ML / Data", "snowflake": "AI / ML / Data", "databricks": "AI / ML / Data",
+    "hive": "AI / ML / Data", "presto": "AI / ML / Data", "trino": "AI / ML / Data",
+    "flink": "AI / ML / Data", "storm": "AI / ML / Data", "nifi": "AI / ML / Data",
+    "etl": "AI / ML / Data", "elt": "AI / ML / Data", "datawarehouse": "AI / ML / Data",
+    "machinelearning": "AI / ML / Data", "deeplearning": "AI / ML / Data",
+    "r": "AI / ML / Data", "julia": "AI / ML / Data", "matlab": "AI / ML / Data",
+    "sas": "AI / ML / Data", "spss": "AI / ML / Data", "weka": "AI / ML / Data",
+    "caffe": "AI / ML / Data", "mxnet": "AI / ML / Data",
+    # DevOps / Cloud / QA / Security / Infrastructure
+    "helm": "DevOps / Cloud", "istio": "DevOps / Cloud", "consul": "DevOps / Cloud",
+    "vault": "DevOps / Cloud", "nomad": "DevOps / Cloud", "packer": "DevOps / Cloud",
+    "vagrant": "DevOps / Cloud", "puppet": "DevOps / Cloud", "chef": "DevOps / Cloud",
+    "saltstack": "DevOps / Cloud", "argocd": "DevOps / Cloud", "flux": "DevOps / Cloud",
+    "openshift": "DevOps / Cloud", "prometheus": "DevOps / Cloud", "grafana": "DevOps / Cloud",
+    "datadog": "DevOps / Cloud", "newrelic": "DevOps / Cloud", "splunk": "DevOps / Cloud",
+    "kibana": "DevOps / Cloud", "logstash": "DevOps / Cloud", "beats": "DevOps / Cloud",
+    "sentry": "DevOps / Cloud", "pagerduty": "DevOps / Cloud", "jaeger": "DevOps / Cloud",
+    "github": "DevOps / Cloud", "gitlab": "DevOps / Cloud", "bitbucket": "DevOps / Cloud",
+    "circleci": "DevOps / Cloud", "travisci": "DevOps / Cloud", "teamcity": "DevOps / Cloud",
+    "bamboo": "DevOps / Cloud", "azuredevops": "DevOps / Cloud", "cloudformation": "DevOps / Cloud",
+    "pulumi": "DevOps / Cloud", "serverless": "DevOps / Cloud", "lambda": "DevOps / Cloud",
+    "ec2": "DevOps / Cloud", "s3": "DevOps / Cloud", "ecs": "DevOps / Cloud",
+    "eks": "DevOps / Cloud", "rds": "DevOps / Cloud", "cloudfront": "DevOps / Cloud",
+    "route53": "DevOps / Cloud", "iam": "DevOps / Cloud", "vpc": "DevOps / Cloud",
+    "nginx": "DevOps / Cloud", "apache": "DevOps / Cloud", "haproxy": "DevOps / Cloud",
+    "bash": "DevOps / Cloud", "shell": "DevOps / Cloud", "powershell": "DevOps / Cloud",
+    "vmware": "DevOps / Cloud", "kvm": "DevOps / Cloud", "xen": "DevOps / Cloud",
+    "proxmox": "DevOps / Cloud", "openstack": "DevOps / Cloud", "cloudflare": "DevOps / Cloud",
+    "akamai": "DevOps / Cloud", "selenium": "DevOps / Cloud", "cypress": "DevOps / Cloud",
+    "playwright": "DevOps / Cloud", "webdriver": "DevOps / Cloud", "jmeter": "DevOps / Cloud",
+    "pytest": "DevOps / Cloud", "sonarqube": "DevOps / Cloud", "owasp": "DevOps / Cloud",
+    "sso": "DevOps / Cloud", "saml": "DevOps / Cloud", "ldap": "DevOps / Cloud",
+    "kerberos": "DevOps / Cloud", "ssl": "DevOps / Cloud", "tls": "DevOps / Cloud",
+    # Databases & Persistence
+    "mariadb": "Databases", "mssql": "Databases", "sqlserver": "Databases",
+    "tsql": "Databases", "plsql": "Databases", "bigquery": "Databases",
+    "redshift": "Databases", "clickhouse": "Databases", "neo4j": "Databases",
+    "couchbase": "Databases", "couchdb": "Databases", "influxdb": "Databases",
+    "timescaledb": "Databases", "memcached": "Databases", "hbase": "Databases",
+    "firestore": "Databases", "firebase": "Databases", "prisma": "Databases",
+    "typeorm": "Databases", "sequelize": "Databases", "sqlalchemy": "Databases",
+    "liquibase": "Databases",
+    # Mobile
+    "ionic": "Mobile", "cordova": "Mobile", "capacitor": "Mobile", "xamarin": "Mobile",
+    "dart": "Mobile", "jetpack": "Mobile", "compose": "Mobile", "uikit": "Mobile",
+    "rxkotlin": "Mobile", "dagger": "Mobile", "hilt": "Mobile", "retrofit": "Mobile",
+    "room": "Mobile", "realm": "Mobile", "alamofire": "Mobile", "xcode": "Mobile",
+    "appium": "Mobile", "detox": "Mobile",
+}
+
+ALL_SKILL_TO_DOMAIN: Dict[str, str] = {
+    **EXTENDED_SKILL_DOMAIN_MAP,
+    **{
+        skill: domain
+        for domain, skills in TECH_SKILL_DOMAINS.items()
+        for skill in skills
+    },
+}
+
+SENIORITY_LEVELS: List[str] = [
+    "Junior / Entry",
+    "Mid-Level",
+    "Senior",
+    "Lead / Staff",
+]
+
+WORK_MODES: List[str] = [
+    "Remote",
+    "Hybrid",
+    "On-site / Unspecified",
+]
+
+ROLE_ARCHETYPES: List[str] = [
+    "Backend Engineer",
+    "Frontend Engineer",
+    "Full-Stack Engineer",
+    "AI / ML Engineer",
+    "Data Engineer & Analytics",
+    "DevOps & Cloud",
+    "Mobile Engineer",
+    "QA & Security",
+]
 
 # Evaluation sets
 FREQUENT_EVAL_SKILLS: List[str] = ["python", "sql", "react", "aws", "docker"]

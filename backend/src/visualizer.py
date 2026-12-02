@@ -339,3 +339,46 @@ def generate_all_visualizations(
         "cbow_tsne": cbow_tsne,
         "skipgram_tsne": sg_tsne,
     }
+
+
+def compute_enriched_map_coordinates(
+    skipgram_model: Word2Vec,
+    skill_stats: Dict[str, Any],
+    perplexity: float = 15.0,
+) -> Dict[str, Any]:
+    """
+    Compute 2D t-SNE coordinates on Skip-Gram embeddings enriched with real
+    20k-job market frequency, market share %, rarity tier, and top-5 co-occurring skills.
+    """
+    curated_pairs: List[Tuple[str, str]] = []
+    seen = set()
+    for domain, skills in TECH_SKILL_DOMAINS.items():
+        for skill in skills:
+            if skill not in seen and skill in skipgram_model.wv:
+                curated_pairs.append((skill, domain))
+                seen.add(skill)
+
+    curated_pairs = curated_pairs[:60]
+    base = compute_tsne_coordinates(skipgram_model, curated_pairs, perplexity=perplexity)
+    skills_meta = skill_stats.get("skills", {})
+
+    enriched_points = []
+    for pt in base["points"]:
+        word = pt["word"]
+        meta = skills_meta.get(word, {})
+        enriched_points.append(
+            {
+                **pt,
+                "job_count": int(meta.get("job_count", pt["frequency"])),
+                "market_share_pct": float(meta.get("market_share_pct", 0.0)),
+                "rarity_tier": str(meta.get("rarity_tier", "Specialized")),
+                "seniority_breakdown": meta.get("seniority_breakdown", []),
+                "substitutes": meta.get("substitutes", [])[:6],
+                "complements": meta.get("complements", [])[:6],
+                "co_occurring_skills": meta.get("co_occurring_skills", [])[:5],
+            }
+        )
+
+    base["points"] = enriched_points
+    base["total_jobs"] = int(skill_stats.get("total_jobs", 20000))
+    return base
