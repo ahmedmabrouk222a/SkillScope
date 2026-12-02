@@ -1,0 +1,105 @@
+{
+  "dataset_name": "lang-uk/recruitment-dataset-job-descriptions-english (sample=20,000)",
+  "total_documents": 20000,
+  "total_tokens": 5137497,
+  "avg_tokens_per_doc": 256.87,
+  "vocab_before_min_count": 35180,
+  "vocab_after_min_count": 14378,
+  "min_count_threshold": 5,
+  "in_vocab_curated_skills_count": 64,
+  "top_frequent_skills": [
+    {
+      "skill": "android",
+      "count": 7041
+    },
+    {
+      "skill": "aws",
+      "count": 4975
+    },
+    {
+      "skill": "azure",
+      "count": 4200
+    },
+    {
+      "skill": "sql",
+      "count": 4062
+    },
+    {
+      "skill": "javascript",
+      "count": 3657
+    },
+    {
+      "skill": "nodejs",
+      "count": 3290
+    },
+    {
+      "skill": "git",
+      "count": 2943
+    },
+    {
+      "skill": "dotnet",
+      "count": 2916
+    },
+    {
+      "skill": "angular",
+      "count": 2819
+    },
+    {
+      "skill": "linux",
+      "count": 2377
+    }
+  ],
+  "lowest_in_vocab_curated_skills": [
+    {
+      "skill": "flask",
+      "count": 139
+    },
+    {
+      "skill": "pandas",
+      "count": 139
+    },
+    {
+      "skill": "pytorch",
+      "count": 137
+    },
+    {
+      "skill": "numpy",
+      "count": 100
+    },
+    {
+      "skill": "objectivec",
+      "count": 78
+    },
+    {
+      "skill": "fastapi",
+      "count": 67
+    },
+    {
+      "skill": "nextjs",
+      "count": 64
+    },
+    {
+      "skill": "keras",
+      "count": 58
+    },
+    {
+      "skill": "scikitlearn",
+      "count": 55
+    },
+    {
+      "skill": "tailwindcss",
+      "count": 8
+    }
+  ],
+  "sample_normalized_tokens": {
+    "cplusplus": 4443,
+    "csharp": 2572,
+    "nodejs": 3290,
+    "nextjs": 64,
+    "scikitlearn": 55,
+    "python": 4956,
+    "sql": 4062,
+    "aws": 4975,
+    "docker": 2232
+  }
+}

@@ -1,0 +1,2229 @@
+{
+  "scientific_principles": {
+    "cbow_vs_skipgram": "CBOW predicts the center word from surrounding context words; Skip-Gram predicts surrounding context words from the center word.",
+    "shallow_architecture": "Word2Vec is a shallow log-linear neural architecture (not a deep neural network) that learns an input embedding matrix W (V x N) and an output weight matrix W' (N x V). Post-training, W is typically used as the final word embeddings and W' is discarded.",
+    "static_embeddings": "Word2Vec produces static embeddings: one fixed vector per word type regardless of sentence context, merging distinct senses (e.g., spark, spring, rust, java) into a single point.",
+    "cosine_orthogonality": "cos(a, b) = 0 indicates geometric orthogonality in the learned embedding space, not necessarily the total absence of any semantic relationship.",
+    "tsne_caveats": "t-SNE preserves local neighborhoods, is sensitive to perplexity, and global inter-cluster distances as well as cluster sizes are not directly interpretable."
+  },
+  "toy_verification": {
+    "corpus": "the cat sat on the mat",
+    "vocab": {
+      "the": 0,
+      "cat": 1,
+      "sat": 2,
+      "on": 3,
+      "mat": 4
+    },
+    "hyperparameters": {
+      "V": 5,
+      "N": 3,
+      "C": 2,
+      "eta": 0.5
+    },
+    "cbow": {
+      "architecture": "CBOW",
+      "corpus": "the cat sat on the mat",
+      "context": [
+        "cat",
+        "on"
+      ],
+      "target": "sat",
+      "vocab_size": 5,
+      "embedding_dim": 3,
+      "context_count_C": 2,
+      "learning_rate": 0.5,
+      "hidden_h": [
+        0.3,
+        -0.05,
+        0.2
+      ],
+      "logits_u": [
+        0.06,
+        -0.02,
+        0.205,
+        -0.1,
+        -0.045
+      ],
+      "probs_y": [
+        0.20697,
+        0.191057,
+        0.239265,
+        0.176368,
+        0.18634
+      ],
+      "initial_loss": 1.430183,
+      "post_update_loss": 1.269105,
+      "loss_delta": -0.161078,
+      "expected_initial_approx": 1.4302,
+      "expected_post_approx": 1.2691,
+      "verified": true,
+      "updated_W_context": {
+        "cat": [
+          0.603347,
+          0.182377,
+          -0.167706
+        ],
+        "on": [
+          0.203347,
+          -0.517623,
+          0.632294
+        ]
+      }
+    },
+    "skipgram": {
+      "architecture": "Skip-Gram",
+      "corpus": "the cat sat on the mat",
+      "center": "sat",
+      "context_targets": [
+        "cat",
+        "on"
+      ],
+      "vocab_size": 5,
+      "embedding_dim": 3,
+      "context_count_C": 2,
+      "learning_rate": 0.5,
+      "hidden_h": [
+        -0.3,
+        0.4,
+        0.1
+      ],
+      "logits_u": [
+        -0.02,
+        0.25,
+        -0.25,
+        0.16,
+        0.2
+      ],
+      "probs_y": [
+        0.180252,
+        0.236124,
+        0.143216,
+        0.215801,
+        0.224608
+      ],
+      "initial_loss": 2.9768,
+      "post_update_loss": 2.629803,
+      "loss_delta": -0.346997,
+      "expected_initial_approx": 2.9768,
+      "expected_post_approx": 2.6298,
+      "verified": true,
+      "updated_W_center": {
+        "sat": [
+          -0.360196,
+          0.660524,
+          -0.063398
+        ]
+      }
+    }
+  },
+  "corpus_stats": {
+    "dataset_name": "lang-uk/recruitment-dataset-job-descriptions-english (sample=20,000)",
+    "total_documents": 20000,
+    "total_tokens": 5137497,
+    "avg_tokens_per_doc": 256.87,
+    "vocab_before_min_count": 35180,
+    "vocab_after_min_count": 14378,
+    "min_count_threshold": 5,
+    "in_vocab_curated_skills_count": 64,
+    "top_frequent_skills": [
+      {
+        "skill": "android",
+        "count": 7041
+      },
+      {
+        "skill": "aws",
+        "count": 4975
+      },
+      {
+        "skill": "azure",
+        "count": 4200
+      },
+      {
+        "skill": "sql",
+        "count": 4062
+      },
+      {
+        "skill": "javascript",
+        "count": 3657
+      },
+      {
+        "skill": "nodejs",
+        "count": 3290
+      },
+      {
+        "skill": "git",
+        "count": 2943
+      },
+      {
+        "skill": "dotnet",
+        "count": 2916
+      },
+      {
+        "skill": "angular",
+        "count": 2819
+      },
+      {
+        "skill": "linux",
+        "count": 2377
+      }
+    ],
+    "lowest_in_vocab_curated_skills": [
+      {
+        "skill": "flask",
+        "count": 139
+      },
+      {
+        "skill": "pandas",
+        "count": 139
+      },
+      {
+        "skill": "pytorch",
+        "count": 137
+      },
+      {
+        "skill": "numpy",
+        "count": 100
+      },
+      {
+        "skill": "objectivec",
+        "count": 78
+      },
+      {
+        "skill": "fastapi",
+        "count": 67
+      },
+      {
+        "skill": "nextjs",
+        "count": 64
+      },
+      {
+        "skill": "keras",
+        "count": 58
+      },
+      {
+        "skill": "scikitlearn",
+        "count": 55
+      },
+      {
+        "skill": "tailwindcss",
+        "count": 8
+      }
+    ],
+    "sample_normalized_tokens": {
+      "cplusplus": 4443,
+      "csharp": 2572,
+      "nodejs": 3290,
+      "nextjs": 64,
+      "scikitlearn": 55,
+      "python": 4956,
+      "sql": 4062,
+      "aws": 4975,
+      "docker": 2232
+    }
+  },
+  "training_timing": {
+    "cbow_seconds": 22.6276,
+    "skipgram_seconds": 68.8109,
+    "skipgram_to_cbow_ratio": 3.041,
+    "hyperparameters": {
+      "vector_size": 100,
+      "window": 5,
+      "min_count": 5,
+      "negative": 5,
+      "sample": 0.0001,
+      "epochs": 15,
+      "seed": 42,
+      "workers": 4
+    },
+    "cbow_vocab_size": 14378,
+    "skipgram_vocab_size": 14378,
+    "cbow_model_path": "D:\\nlp\\tech_skills_word2vec\\outputs\\models\\cbow.model",
+    "skipgram_model_path": "D:\\nlp\\tech_skills_word2vec\\outputs\\models\\skipgram.model"
+  },
+  "embedding_verification": {
+    "matrix_note": "Extracted from input embedding matrix W (model.wv.vectors) of shape (V, N); output weight matrix W' is discarded after training.",
+    "orthogonality_note": "cos(a, b) = 0 indicates geometric orthogonality in the learned embedding space, not necessarily the total absence of any semantic relationship.",
+    "sample_vectors": {
+      "python": {
+        "cbow_shape": [
+          100
+        ],
+        "cbow_l2_norm": 12.419179,
+        "cbow_preview_first5": [
+          -0.55936,
+          1.85116,
+          -1.24879,
+          0.81593,
+          1.90507
+        ],
+        "skipgram_shape": [
+          100
+        ],
+        "skipgram_l2_norm": 2.807252,
+        "skipgram_preview_first5": [
+          0.03708,
+          0.05639,
+          -0.10238,
+          -0.13731,
+          0.05791
+        ]
+      },
+      "react": {
+        "cbow_shape": [
+          100
+        ],
+        "cbow_l2_norm": 14.383677,
+        "cbow_preview_first5": [
+          0.62788,
+          0.64547,
+          -2.42948,
+          0.55268,
+          2.7935
+        ],
+        "skipgram_shape": [
+          100
+        ],
+        "skipgram_l2_norm": 3.009452,
+        "skipgram_preview_first5": [
+          0.35117,
+          0.00518,
+          -0.51492,
+          -0.04986,
+          -0.0911
+        ]
+      },
+      "docker": {
+        "cbow_shape": [
+          100
+        ],
+        "cbow_l2_norm": 14.313111,
+        "cbow_preview_first5": [
+          -1.17611,
+          -0.68702,
+          -2.15242,
+          -1.50949,
+          0.03351
+        ],
+        "skipgram_shape": [
+          100
+        ],
+        "skipgram_l2_norm": 3.203375,
+        "skipgram_preview_first5": [
+          -0.267,
+          -0.20259,
+          -0.37693,
+          -0.46604,
+          -0.0344
+        ]
+      }
+    },
+    "cosine_verification": [
+      {
+        "word_a": "python",
+        "word_b": "sql",
+        "cbow_manual": 0.631611,
+        "cbow_gensim": 0.631611,
+        "cbow_abs_diff": 6e-08,
+        "skipgram_manual": 0.640548,
+        "skipgram_gensim": 0.640548,
+        "skipgram_abs_diff": 6e-08,
+        "verified": true
+      },
+      {
+        "word_a": "react",
+        "word_b": "javascript",
+        "cbow_manual": 0.697495,
+        "cbow_gensim": 0.697495,
+        "cbow_abs_diff": 6e-08,
+        "skipgram_manual": 0.777172,
+        "skipgram_gensim": 0.777172,
+        "skipgram_abs_diff": 0.0,
+        "verified": true
+      },
+      {
+        "word_a": "docker",
+        "word_b": "kubernetes",
+        "cbow_manual": 0.811251,
+        "cbow_gensim": 0.811251,
+        "cbow_abs_diff": 0.0,
+        "skipgram_manual": 0.909744,
+        "skipgram_gensim": 0.909744,
+        "skipgram_abs_diff": 0.0,
+        "verified": true
+      },
+      {
+        "word_a": "pytorch",
+        "word_b": "tensorflow",
+        "cbow_manual": 0.965693,
+        "cbow_gensim": 0.965693,
+        "cbow_abs_diff": 6e-08,
+        "skipgram_manual": 0.914567,
+        "skipgram_gensim": 0.914567,
+        "skipgram_abs_diff": 0.0,
+        "verified": true
+      },
+      {
+        "word_a": "python",
+        "word_b": "kubernetes",
+        "cbow_manual": 0.437835,
+        "cbow_gensim": 0.437835,
+        "cbow_abs_diff": 6e-08,
+        "skipgram_manual": 0.5596,
+        "skipgram_gensim": 0.5596,
+        "skipgram_abs_diff": 0.0,
+        "verified": true
+      }
+    ]
+  },
+  "frequent_skills_comparison": [
+    {
+      "skill": "python",
+      "category": "Frequent",
+      "frequency": 4956,
+      "cbow_top": [
+        {
+          "word": "scala",
+          "score": 0.7957
+        },
+        {
+          "word": "java",
+          "score": 0.7538
+        },
+        {
+          "word": "flask",
+          "score": 0.7499
+        },
+        {
+          "word": "matlab",
+          "score": 0.7375
+        },
+        {
+          "word": "golang",
+          "score": 0.7284
+        }
+      ],
+      "skipgram_top": [
+        {
+          "word": "scala",
+          "score": 0.7742
+        },
+        {
+          "word": "scipy",
+          "score": 0.77
+        },
+        {
+          "word": "caffe",
+          "score": 0.7546
+        },
+        {
+          "word": "asyncio",
+          "score": 0.7468
+        },
+        {
+          "word": "java",
+          "score": 0.7464
+        }
+      ],
+      "cbow_mean_top_sim": 0.7531,
+      "skipgram_mean_top_sim": 0.7584
+    },
+    {
+      "skill": "sql",
+      "category": "Frequent",
+      "frequency": 4062,
+      "cbow_top": [
+        {
+          "word": "querying",
+          "score": 0.7869
+        },
+        {
+          "word": "rdbms",
+          "score": 0.7584
+        },
+        {
+          "word": "relational",
+          "score": 0.7516
+        },
+        {
+          "word": "dbms",
+          "score": 0.7485
+        },
+        {
+          "word": "mssql",
+          "score": 0.7359
+        }
+      ],
+      "skipgram_top": [
+        {
+          "word": "plsql",
+          "score": 0.8202
+        },
+        {
+          "word": "postgre",
+          "score": 0.8124
+        },
+        {
+          "word": "dialect",
+          "score": 0.8117
+        },
+        {
+          "word": "sqlserver",
+          "score": 0.8095
+        },
+        {
+          "word": "databases",
+          "score": 0.8076
+        }
+      ],
+      "cbow_mean_top_sim": 0.7563,
+      "skipgram_mean_top_sim": 0.8123
+    },
+    {
+      "skill": "react",
+      "category": "Frequent",
+      "frequency": 1333,
+      "cbow_top": [
+        {
+          "word": "vue",
+          "score": 0.851
+        },
+        {
+          "word": "nextjs",
+          "score": 0.7825
+        },
+        {
+          "word": "reactnative",
+          "score": 0.7565
+        },
+        {
+          "word": "ionic",
+          "score": 0.7556
+        },
+        {
+          "word": "typescript",
+          "score": 0.7266
+        }
+      ],
+      "skipgram_top": [
+        {
+          "word": "vue",
+          "score": 0.8826
+        },
+        {
+          "word": "typescript",
+          "score": 0.8115
+        },
+        {
+          "word": "angular",
+          "score": 0.7916
+        },
+        {
+          "word": "nextjs",
+          "score": 0.7891
+        },
+        {
+          "word": "nuxtjs",
+          "score": 0.7887
+        }
+      ],
+      "cbow_mean_top_sim": 0.7744,
+      "skipgram_mean_top_sim": 0.8127
+    },
+    {
+      "skill": "aws",
+      "category": "Frequent",
+      "frequency": 4975,
+      "cbow_top": [
+        {
+          "word": "gcp",
+          "score": 0.8552
+        },
+        {
+          "word": "cloud",
+          "score": 0.7614
+        },
+        {
+          "word": "serverless",
+          "score": 0.7568
+        },
+        {
+          "word": "kubernetes",
+          "score": 0.7291
+        },
+        {
+          "word": "ecs",
+          "score": 0.7243
+        }
+      ],
+      "skipgram_top": [
+        {
+          "word": "gcp",
+          "score": 0.8786
+        },
+        {
+          "word": "googlecloud",
+          "score": 0.8351
+        },
+        {
+          "word": "serverless",
+          "score": 0.8098
+        },
+        {
+          "word": "cloud",
+          "score": 0.8096
+        },
+        {
+          "word": "kubernetes",
+          "score": 0.7922
+        }
+      ],
+      "cbow_mean_top_sim": 0.7654,
+      "skipgram_mean_top_sim": 0.8251
+    },
+    {
+      "skill": "docker",
+      "category": "Frequent",
+      "frequency": 2232,
+      "cbow_top": [
+        {
+          "word": "kubernetes",
+          "score": 0.8113
+        },
+        {
+          "word": "containers",
+          "score": 0.7734
+        },
+        {
+          "word": "openshift",
+          "score": 0.7491
+        },
+        {
+          "word": "containerization",
+          "score": 0.7372
+        },
+        {
+          "word": "swarm",
+          "score": 0.7238
+        }
+      ],
+      "skipgram_top": [
+        {
+          "word": "kubernetes",
+          "score": 0.9097
+        },
+        {
+          "word": "saltstack",
+          "score": 0.8331
+        },
+        {
+          "word": "mesos",
+          "score": 0.8224
+        },
+        {
+          "word": "containerisation",
+          "score": 0.8189
+        },
+        {
+          "word": "containerization",
+          "score": 0.8134
+        }
+      ],
+      "cbow_mean_top_sim": 0.759,
+      "skipgram_mean_top_sim": 0.8395
+    }
+  ],
+  "rare_skills_comparison": [
+    {
+      "skill": "catboost",
+      "category": "Rare",
+      "frequency": 5,
+      "cbow_top": [
+        {
+          "word": "applerunniac",
+          "score": 0.8316
+        },
+        {
+          "word": "spacy",
+          "score": 0.8315
+        },
+        {
+          "word": "androidrunniac",
+          "score": 0.8284
+        },
+        {
+          "word": "word2vec",
+          "score": 0.8227
+        },
+        {
+          "word": "runiac",
+          "score": 0.8145
+        }
+      ],
+      "skipgram_top": [
+        {
+          "word": "xgboost",
+          "score": 0.9167
+        },
+        {
+          "word": "caffe",
+          "score": 0.9158
+        },
+        {
+          "word": "scikit",
+          "score": 0.8781
+        },
+        {
+          "word": "mxnet",
+          "score": 0.8577
+        },
+        {
+          "word": "idf",
+          "score": 0.8428
+        }
+      ],
+      "cbow_mean_top_sim": 0.8257,
+      "skipgram_mean_top_sim": 0.8822
+    },
+    {
+      "skill": "capacitor",
+      "category": "Rare",
+      "frequency": 6,
+      "cbow_top": [
+        {
+          "word": "cordova",
+          "score": 0.8167
+        },
+        {
+          "word": "electron",
+          "score": 0.7384
+        },
+        {
+          "word": "vscode",
+          "score": 0.7167
+        },
+        {
+          "word": "alamofire",
+          "score": 0.7124
+        },
+        {
+          "word": "polymer",
+          "score": 0.7051
+        }
+      ],
+      "skipgram_top": [
+        {
+          "word": "cordova",
+          "score": 0.8358
+        },
+        {
+          "word": "polymer",
+          "score": 0.813
+        },
+        {
+          "word": "alamofire",
+          "score": 0.7699
+        },
+        {
+          "word": "wdio",
+          "score": 0.7553
+        },
+        {
+          "word": "akita",
+          "score": 0.7513
+        }
+      ],
+      "cbow_mean_top_sim": 0.7379,
+      "skipgram_mean_top_sim": 0.7851
+    },
+    {
+      "skill": "codeigniter",
+      "category": "Rare",
+      "frequency": 6,
+      "cbow_top": [
+        {
+          "word": "zend",
+          "score": 0.7529
+        },
+        {
+          "word": "scrapy",
+          "score": 0.7267
+        },
+        {
+          "word": "suitecrm",
+          "score": 0.7254
+        },
+        {
+          "word": "opencart",
+          "score": 0.7193
+        },
+        {
+          "word": "babel",
+          "score": 0.7134
+        }
+      ],
+      "skipgram_top": [
+        {
+          "word": "ember",
+          "score": 0.8825
+        },
+        {
+          "word": "extjs",
+          "score": 0.8809
+        },
+        {
+          "word": "pgsql",
+          "score": 0.8763
+        },
+        {
+          "word": "requirejs",
+          "score": 0.8754
+        },
+        {
+          "word": "php7",
+          "score": 0.8705
+        }
+      ],
+      "cbow_mean_top_sim": 0.7275,
+      "skipgram_mean_top_sim": 0.8771
+    },
+    {
+      "skill": "fortran",
+      "category": "Rare",
+      "frequency": 6,
+      "cbow_top": [
+        {
+          "word": "simulink",
+          "score": 0.7643
+        },
+        {
+          "word": "llvm",
+          "score": 0.762
+        },
+        {
+          "word": "opencl",
+          "score": 0.7404
+        },
+        {
+          "word": "cocoa",
+          "score": 0.7296
+        },
+        {
+          "word": "gpgpu",
+          "score": 0.7257
+        }
+      ],
+      "skipgram_top": [
+        {
+          "word": "cocoa",
+          "score": 0.7747
+        },
+        {
+          "word": "stm32",
+          "score": 0.7587
+        },
+        {
+          "word": "toolchains",
+          "score": 0.7538
+        },
+        {
+          "word": "webkit",
+          "score": 0.7529
+        },
+        {
+          "word": "arm64",
+          "score": 0.7436
+        }
+      ],
+      "cbow_mean_top_sim": 0.7444,
+      "skipgram_mean_top_sim": 0.7567
+    },
+    {
+      "skill": "julia",
+      "category": "Rare",
+      "frequency": 6,
+      "cbow_top": [
+        {
+          "word": "tu",
+          "score": 0.7375
+        },
+        {
+          "word": "greendao",
+          "score": 0.7231
+        },
+        {
+          "word": "scikit",
+          "score": 0.721
+        },
+        {
+          "word": "poziom",
+          "score": 0.7174
+        },
+        {
+          "word": "sprz",
+          "score": 0.7139
+        }
+      ],
+      "skipgram_top": [
+        {
+          "word": "scikit",
+          "score": 0.8131
+        },
+        {
+          "word": "caffe",
+          "score": 0.8089
+        },
+        {
+          "word": "mxnet",
+          "score": 0.799
+        },
+        {
+          "word": "catboost",
+          "score": 0.7988
+        },
+        {
+          "word": "scipy",
+          "score": 0.7879
+        }
+      ],
+      "cbow_mean_top_sim": 0.7226,
+      "skipgram_mean_top_sim": 0.8015
+    }
+  ],
+  "analogies": [
+    {
+      "label": "react - javascript + python",
+      "positive": [
+        "react",
+        "python"
+      ],
+      "negative": [
+        "javascript"
+      ],
+      "cbow": [
+        {
+          "word": "fastapi",
+          "score": 0.6676
+        },
+        {
+          "word": "asyncio",
+          "score": 0.6661
+        },
+        {
+          "word": "flask",
+          "score": 0.6541
+        },
+        {
+          "word": "sqlalchemy",
+          "score": 0.6318
+        },
+        {
+          "word": "django",
+          "score": 0.6236
+        }
+      ],
+      "skipgram": [
+        {
+          "word": "asyncio",
+          "score": 0.7301
+        },
+        {
+          "word": "fastapi",
+          "score": 0.7248
+        },
+        {
+          "word": "django",
+          "score": 0.7138
+        },
+        {
+          "word": "drf",
+          "score": 0.708
+        },
+        {
+          "word": "neptune",
+          "score": 0.6882
+        }
+      ]
+    },
+    {
+      "label": "pytorch - python + javascript",
+      "positive": [
+        "pytorch",
+        "javascript"
+      ],
+      "negative": [
+        "python"
+      ],
+      "cbow": [
+        {
+          "word": "preprocessors",
+          "score": 0.6354
+        },
+        {
+          "word": "es6",
+          "score": 0.6333
+        },
+        {
+          "word": "ngrx",
+          "score": 0.6271
+        },
+        {
+          "word": "truffle",
+          "score": 0.6259
+        },
+        {
+          "word": "mobx",
+          "score": 0.625
+        }
+      ],
+      "skipgram": [
+        {
+          "word": "es6",
+          "score": 0.6967
+        },
+        {
+          "word": "angular",
+          "score": 0.6883
+        },
+        {
+          "word": "vue",
+          "score": 0.6711
+        },
+        {
+          "word": "sass",
+          "score": 0.6688
+        },
+        {
+          "word": "typescript",
+          "score": 0.6673
+        }
+      ]
+    },
+    {
+      "label": "aws - cloud + database",
+      "positive": [
+        "aws",
+        "database"
+      ],
+      "negative": [
+        "cloud"
+      ],
+      "cbow": [
+        {
+          "word": "postgresql",
+          "score": 0.7143
+        },
+        {
+          "word": "sql",
+          "score": 0.7023
+        },
+        {
+          "word": "db",
+          "score": 0.6937
+        },
+        {
+          "word": "databases",
+          "score": 0.6937
+        },
+        {
+          "word": "dbms",
+          "score": 0.6739
+        }
+      ],
+      "skipgram": [
+        {
+          "word": "postgre",
+          "score": 0.7407
+        },
+        {
+          "word": "db",
+          "score": 0.736
+        },
+        {
+          "word": "postgresql",
+          "score": 0.7348
+        },
+        {
+          "word": "databases",
+          "score": 0.7339
+        },
+        {
+          "word": "mysql",
+          "score": 0.7323
+        }
+      ]
+    },
+    {
+      "label": "django - python + javascript",
+      "positive": [
+        "django",
+        "javascript"
+      ],
+      "negative": [
+        "python"
+      ],
+      "cbow": [
+        {
+          "word": "js",
+          "score": 0.7254
+        },
+        {
+          "word": "es5",
+          "score": 0.7217
+        },
+        {
+          "word": "nestjs",
+          "score": 0.7097
+        },
+        {
+          "word": "vue",
+          "score": 0.7092
+        },
+        {
+          "word": "es6",
+          "score": 0.7063
+        }
+      ],
+      "skipgram": [
+        {
+          "word": "angular",
+          "score": 0.7647
+        },
+        {
+          "word": "typescript",
+          "score": 0.7492
+        },
+        {
+          "word": "react",
+          "score": 0.7383
+        },
+        {
+          "word": "es7",
+          "score": 0.7368
+        },
+        {
+          "word": "js",
+          "score": 0.7281
+        }
+      ]
+    },
+    {
+      "label": "kotlin - android + ios",
+      "positive": [
+        "kotlin",
+        "ios"
+      ],
+      "negative": [
+        "android"
+      ],
+      "cbow": [
+        {
+          "word": "appium",
+          "score": 0.6193
+        },
+        {
+          "word": "flutter",
+          "score": 0.6174
+        },
+        {
+          "word": "swift",
+          "score": 0.6136
+        },
+        {
+          "word": "objectivec",
+          "score": 0.6079
+        },
+        {
+          "word": "reactnative",
+          "score": 0.592
+        }
+      ],
+      "skipgram": [
+        {
+          "word": "swift",
+          "score": 0.722
+        },
+        {
+          "word": "dart",
+          "score": 0.6966
+        },
+        {
+          "word": "objectivec",
+          "score": 0.6889
+        },
+        {
+          "word": "reactnative",
+          "score": 0.6777
+        },
+        {
+          "word": "xcuitest",
+          "score": 0.6748
+        }
+      ]
+    }
+  ],
+  "polysemy_check": [
+    {
+      "term": "spark",
+      "frequency": 610,
+      "note": "Conflates Apache Spark (data/Scala/Hadoop) with general verbs ('spark interest/innovation').",
+      "cbow_neighbors": [
+        {
+          "word": "hadoop",
+          "score": 0.8376
+        },
+        {
+          "word": "pyspark",
+          "score": 0.8371
+        },
+        {
+          "word": "hive",
+          "score": 0.8253
+        },
+        {
+          "word": "apache",
+          "score": 0.8072
+        },
+        {
+          "word": "hdfs",
+          "score": 0.7787
+        },
+        {
+          "word": "oozie",
+          "score": 0.7771
+        },
+        {
+          "word": "mapreduce",
+          "score": 0.7727
+        },
+        {
+          "word": "kafka",
+          "score": 0.7685
+        }
+      ],
+      "skipgram_neighbors": [
+        {
+          "word": "hadoop",
+          "score": 0.791
+        },
+        {
+          "word": "pyspark",
+          "score": 0.7899
+        },
+        {
+          "word": "scala",
+          "score": 0.7745
+        },
+        {
+          "word": "nifi",
+          "score": 0.7732
+        },
+        {
+          "word": "hive",
+          "score": 0.7679
+        },
+        {
+          "word": "presto",
+          "score": 0.7662
+        },
+        {
+          "word": "flink",
+          "score": 0.7662
+        },
+        {
+          "word": "impala",
+          "score": 0.763
+        }
+      ]
+    },
+    {
+      "term": "spring",
+      "frequency": 658,
+      "note": "Conflates Java Spring Boot framework with seasonal or mechanical senses of 'spring'.",
+      "cbow_neighbors": [
+        {
+          "word": "boot",
+          "score": 0.8856
+        },
+        {
+          "word": "hibernate",
+          "score": 0.7646
+        },
+        {
+          "word": "j2ee",
+          "score": 0.7583
+        },
+        {
+          "word": "ejb",
+          "score": 0.7398
+        },
+        {
+          "word": "springboot",
+          "score": 0.7155
+        },
+        {
+          "word": "jpa",
+          "score": 0.6831
+        },
+        {
+          "word": "java",
+          "score": 0.6443
+        },
+        {
+          "word": "akka",
+          "score": 0.6399
+        }
+      ],
+      "skipgram_neighbors": [
+        {
+          "word": "boot",
+          "score": 0.9006
+        },
+        {
+          "word": "hibernate",
+          "score": 0.8251
+        },
+        {
+          "word": "lombok",
+          "score": 0.8057
+        },
+        {
+          "word": "webflux",
+          "score": 0.7781
+        },
+        {
+          "word": "micronaut",
+          "score": 0.7769
+        },
+        {
+          "word": "springboot",
+          "score": 0.7556
+        },
+        {
+          "word": "ejb",
+          "score": 0.7414
+        },
+        {
+          "word": "j2ee",
+          "score": 0.7354
+        }
+      ]
+    },
+    {
+      "term": "rust",
+      "frequency": 236,
+      "note": "Conflates Rust systems programming language with corrosion/material or general contexts.",
+      "cbow_neighbors": [
+        {
+          "word": "golang",
+          "score": 0.7664
+        },
+        {
+          "word": "solidity",
+          "score": 0.7624
+        },
+        {
+          "word": "erlang",
+          "score": 0.7571
+        },
+        {
+          "word": "substrate",
+          "score": 0.733
+        },
+        {
+          "word": "llvm",
+          "score": 0.6898
+        },
+        {
+          "word": "scala",
+          "score": 0.6828
+        },
+        {
+          "word": "openzeppelin",
+          "score": 0.6808
+        },
+        {
+          "word": "python",
+          "score": 0.6761
+        }
+      ],
+      "skipgram_neighbors": [
+        {
+          "word": "golang",
+          "score": 0.7212
+        },
+        {
+          "word": "solidity",
+          "score": 0.7195
+        },
+        {
+          "word": "provable",
+          "score": 0.7015
+        },
+        {
+          "word": "haskell",
+          "score": 0.6968
+        },
+        {
+          "word": "hyperledger",
+          "score": 0.6952
+        },
+        {
+          "word": "lang",
+          "score": 0.6859
+        },
+        {
+          "word": "erlang",
+          "score": 0.6857
+        },
+        {
+          "word": "solana",
+          "score": 0.679
+        }
+      ]
+    },
+    {
+      "term": "java",
+      "frequency": 5083,
+      "note": "Conflates Java programming ecosystem with geographic/coffee senses if present in text.",
+      "cbow_neighbors": [
+        {
+          "word": "kotlin",
+          "score": 0.7605
+        },
+        {
+          "word": "scala",
+          "score": 0.7586
+        },
+        {
+          "word": "python",
+          "score": 0.7538
+        },
+        {
+          "word": "csharp",
+          "score": 0.7437
+        },
+        {
+          "word": "j2ee",
+          "score": 0.7256
+        },
+        {
+          "word": "oo",
+          "score": 0.7054
+        },
+        {
+          "word": "golang",
+          "score": 0.7015
+        },
+        {
+          "word": "javascript",
+          "score": 0.7
+        }
+      ],
+      "skipgram_neighbors": [
+        {
+          "word": "kotlin",
+          "score": 0.8107
+        },
+        {
+          "word": "scala",
+          "score": 0.7702
+        },
+        {
+          "word": "golang",
+          "score": 0.7487
+        },
+        {
+          "word": "python",
+          "score": 0.7464
+        },
+        {
+          "word": "j2ee",
+          "score": 0.7457
+        },
+        {
+          "word": "backend",
+          "score": 0.7318
+        },
+        {
+          "word": "spring",
+          "score": 0.718
+        },
+        {
+          "word": "csharp",
+          "score": 0.7174
+        }
+      ]
+    }
+  ],
+  "similarity_heatmap": {
+    "cbow": {
+      "skills": [
+        "python",
+        "pandas",
+        "pytorch",
+        "tensorflow",
+        "sql",
+        "postgresql",
+        "mongodb",
+        "react",
+        "javascript",
+        "typescript",
+        "nodejs",
+        "django",
+        "docker",
+        "kubernetes",
+        "aws",
+        "azure",
+        "android",
+        "ios"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.6641,
+          0.6156,
+          0.5927,
+          0.6316,
+          0.5453,
+          0.4514,
+          0.4299,
+          0.6609,
+          0.5997,
+          0.6143,
+          0.6964,
+          0.445,
+          0.4378,
+          0.4971,
+          0.3432,
+          0.3542,
+          0.1444
+        ],
+        [
+          0.6641,
+          1.0,
+          0.7554,
+          0.7814,
+          0.5433,
+          0.4827,
+          0.4271,
+          0.2614,
+          0.2701,
+          0.288,
+          0.2106,
+          0.5388,
+          0.3643,
+          0.3116,
+          0.321,
+          0.2862,
+          -0.0205,
+          -0.0251
+        ],
+        [
+          0.6156,
+          0.7554,
+          1.0,
+          0.9657,
+          0.3168,
+          0.3238,
+          0.2939,
+          0.2892,
+          0.3239,
+          0.3639,
+          0.2691,
+          0.4984,
+          0.3344,
+          0.3465,
+          0.3314,
+          0.214,
+          0.1259,
+          0.0992
+        ],
+        [
+          0.5927,
+          0.7814,
+          0.9657,
+          1.0,
+          0.2719,
+          0.2875,
+          0.2632,
+          0.2724,
+          0.261,
+          0.2946,
+          0.2149,
+          0.4911,
+          0.3039,
+          0.311,
+          0.2988,
+          0.1812,
+          0.115,
+          0.1197
+        ],
+        [
+          0.6316,
+          0.5433,
+          0.3168,
+          0.2719,
+          1.0,
+          0.7131,
+          0.6292,
+          0.2387,
+          0.4849,
+          0.4959,
+          0.4357,
+          0.4101,
+          0.406,
+          0.3058,
+          0.4316,
+          0.4697,
+          0.1308,
+          -0.0404
+        ],
+        [
+          0.5453,
+          0.4827,
+          0.3238,
+          0.2875,
+          0.7131,
+          1.0,
+          0.8913,
+          0.481,
+          0.4511,
+          0.5883,
+          0.5788,
+          0.5876,
+          0.5595,
+          0.5511,
+          0.5506,
+          0.3523,
+          0.0947,
+          0.0679
+        ],
+        [
+          0.4514,
+          0.4271,
+          0.2939,
+          0.2632,
+          0.6292,
+          0.8913,
+          1.0,
+          0.5109,
+          0.4624,
+          0.5806,
+          0.569,
+          0.5381,
+          0.6051,
+          0.5796,
+          0.5053,
+          0.3769,
+          0.0974,
+          0.1122
+        ],
+        [
+          0.4299,
+          0.2614,
+          0.2892,
+          0.2724,
+          0.2387,
+          0.481,
+          0.5109,
+          1.0,
+          0.6975,
+          0.7266,
+          0.6653,
+          0.5164,
+          0.3933,
+          0.4013,
+          0.4486,
+          0.2877,
+          0.2001,
+          0.3345
+        ],
+        [
+          0.6609,
+          0.2701,
+          0.3239,
+          0.261,
+          0.4849,
+          0.4511,
+          0.4624,
+          0.6975,
+          1.0,
+          0.829,
+          0.8094,
+          0.546,
+          0.3482,
+          0.2868,
+          0.4184,
+          0.3193,
+          0.4047,
+          0.2448
+        ],
+        [
+          0.5997,
+          0.288,
+          0.3639,
+          0.2946,
+          0.4959,
+          0.5883,
+          0.5806,
+          0.7266,
+          0.829,
+          1.0,
+          0.8284,
+          0.5262,
+          0.4379,
+          0.4298,
+          0.5031,
+          0.3339,
+          0.2776,
+          0.1954
+        ],
+        [
+          0.6143,
+          0.2106,
+          0.2691,
+          0.2149,
+          0.4357,
+          0.5788,
+          0.569,
+          0.6653,
+          0.8094,
+          0.8284,
+          1.0,
+          0.6231,
+          0.3888,
+          0.4021,
+          0.5054,
+          0.2957,
+          0.4376,
+          0.2717
+        ],
+        [
+          0.6964,
+          0.5388,
+          0.4984,
+          0.4911,
+          0.4101,
+          0.5876,
+          0.5381,
+          0.5164,
+          0.546,
+          0.5262,
+          0.6231,
+          1.0,
+          0.4142,
+          0.3582,
+          0.3933,
+          0.1599,
+          0.316,
+          0.3144
+        ],
+        [
+          0.445,
+          0.3643,
+          0.3344,
+          0.3039,
+          0.406,
+          0.5595,
+          0.6051,
+          0.3933,
+          0.3482,
+          0.4379,
+          0.3888,
+          0.4142,
+          1.0,
+          0.8113,
+          0.58,
+          0.4871,
+          0.1271,
+          0.2049
+        ],
+        [
+          0.4378,
+          0.3116,
+          0.3465,
+          0.311,
+          0.3058,
+          0.5511,
+          0.5796,
+          0.4013,
+          0.2868,
+          0.4298,
+          0.4021,
+          0.3582,
+          0.8113,
+          1.0,
+          0.7291,
+          0.5429,
+          0.1204,
+          0.1055
+        ],
+        [
+          0.4971,
+          0.321,
+          0.3314,
+          0.2988,
+          0.4316,
+          0.5506,
+          0.5053,
+          0.4486,
+          0.4184,
+          0.5031,
+          0.5054,
+          0.3933,
+          0.58,
+          0.7291,
+          1.0,
+          0.7239,
+          0.2276,
+          0.1076
+        ],
+        [
+          0.3432,
+          0.2862,
+          0.214,
+          0.1812,
+          0.4697,
+          0.3523,
+          0.3769,
+          0.2877,
+          0.3193,
+          0.3339,
+          0.2957,
+          0.1599,
+          0.4871,
+          0.5429,
+          0.7239,
+          1.0,
+          0.161,
+          0.0748
+        ],
+        [
+          0.3542,
+          -0.0205,
+          0.1259,
+          0.115,
+          0.1308,
+          0.0947,
+          0.0974,
+          0.2001,
+          0.4047,
+          0.2776,
+          0.4376,
+          0.316,
+          0.1271,
+          0.1204,
+          0.2276,
+          0.161,
+          1.0,
+          0.6221
+        ],
+        [
+          0.1444,
+          -0.0251,
+          0.0992,
+          0.1197,
+          -0.0404,
+          0.0679,
+          0.1122,
+          0.3345,
+          0.2448,
+          0.1954,
+          0.2717,
+          0.3144,
+          0.2049,
+          0.1055,
+          0.1076,
+          0.0748,
+          0.6221,
+          1.0
+        ]
+      ]
+    },
+    "skipgram": {
+      "skills": [
+        "python",
+        "pandas",
+        "pytorch",
+        "tensorflow",
+        "sql",
+        "postgresql",
+        "mongodb",
+        "react",
+        "javascript",
+        "typescript",
+        "nodejs",
+        "django",
+        "docker",
+        "kubernetes",
+        "aws",
+        "azure",
+        "android",
+        "ios"
+      ],
+      "matrix": [
+        [
+          1.0,
+          0.7252,
+          0.6604,
+          0.6306,
+          0.6405,
+          0.6022,
+          0.543,
+          0.5661,
+          0.6718,
+          0.6094,
+          0.6552,
+          0.712,
+          0.5576,
+          0.5596,
+          0.61,
+          0.4332,
+          0.3946,
+          0.3485
+        ],
+        [
+          0.7252,
+          1.0,
+          0.6589,
+          0.6369,
+          0.5589,
+          0.5159,
+          0.5001,
+          0.3791,
+          0.3947,
+          0.4222,
+          0.3797,
+          0.5951,
+          0.4944,
+          0.4687,
+          0.4951,
+          0.3453,
+          0.2232,
+          0.1549
+        ],
+        [
+          0.6604,
+          0.6589,
+          1.0,
+          0.9146,
+          0.3745,
+          0.3731,
+          0.3673,
+          0.4284,
+          0.3784,
+          0.4326,
+          0.3822,
+          0.5891,
+          0.4207,
+          0.4508,
+          0.4535,
+          0.3138,
+          0.3465,
+          0.2672
+        ],
+        [
+          0.6306,
+          0.6369,
+          0.9146,
+          1.0,
+          0.3587,
+          0.3396,
+          0.3265,
+          0.3337,
+          0.2898,
+          0.3189,
+          0.2672,
+          0.5248,
+          0.4071,
+          0.4173,
+          0.4319,
+          0.2966,
+          0.296,
+          0.2425
+        ],
+        [
+          0.6405,
+          0.5589,
+          0.3745,
+          0.3587,
+          1.0,
+          0.7682,
+          0.7208,
+          0.4622,
+          0.5815,
+          0.5878,
+          0.4778,
+          0.4797,
+          0.5685,
+          0.5157,
+          0.5878,
+          0.6002,
+          0.2444,
+          0.1891
+        ],
+        [
+          0.6022,
+          0.5159,
+          0.3731,
+          0.3396,
+          0.7682,
+          1.0,
+          0.9099,
+          0.615,
+          0.597,
+          0.6965,
+          0.6456,
+          0.6031,
+          0.7254,
+          0.6905,
+          0.6689,
+          0.4831,
+          0.2474,
+          0.235
+        ],
+        [
+          0.543,
+          0.5001,
+          0.3673,
+          0.3265,
+          0.7208,
+          0.9099,
+          1.0,
+          0.621,
+          0.5905,
+          0.7075,
+          0.631,
+          0.5831,
+          0.7752,
+          0.724,
+          0.6358,
+          0.5053,
+          0.2947,
+          0.3117
+        ],
+        [
+          0.5661,
+          0.3791,
+          0.4284,
+          0.3337,
+          0.4622,
+          0.615,
+          0.621,
+          1.0,
+          0.7772,
+          0.8115,
+          0.7383,
+          0.6588,
+          0.5879,
+          0.5648,
+          0.553,
+          0.4506,
+          0.3237,
+          0.4483
+        ],
+        [
+          0.6718,
+          0.3947,
+          0.3784,
+          0.2898,
+          0.5815,
+          0.597,
+          0.5905,
+          0.7772,
+          1.0,
+          0.8743,
+          0.8142,
+          0.5778,
+          0.5108,
+          0.444,
+          0.5057,
+          0.4226,
+          0.4399,
+          0.4279
+        ],
+        [
+          0.6094,
+          0.4222,
+          0.4326,
+          0.3189,
+          0.5878,
+          0.6965,
+          0.7075,
+          0.8115,
+          0.8743,
+          1.0,
+          0.8342,
+          0.6178,
+          0.6208,
+          0.5762,
+          0.5833,
+          0.4794,
+          0.3761,
+          0.3705
+        ],
+        [
+          0.6552,
+          0.3797,
+          0.3822,
+          0.2672,
+          0.4778,
+          0.6456,
+          0.631,
+          0.7383,
+          0.8142,
+          0.8342,
+          1.0,
+          0.6898,
+          0.4948,
+          0.5166,
+          0.5606,
+          0.3587,
+          0.4686,
+          0.4009
+        ],
+        [
+          0.712,
+          0.5951,
+          0.5891,
+          0.5248,
+          0.4797,
+          0.6031,
+          0.5831,
+          0.6588,
+          0.5778,
+          0.6178,
+          0.6898,
+          1.0,
+          0.4981,
+          0.4917,
+          0.5183,
+          0.2913,
+          0.3709,
+          0.4132
+        ],
+        [
+          0.5576,
+          0.4944,
+          0.4207,
+          0.4071,
+          0.5685,
+          0.7254,
+          0.7752,
+          0.5879,
+          0.5108,
+          0.6208,
+          0.4948,
+          0.4981,
+          1.0,
+          0.9097,
+          0.7117,
+          0.6034,
+          0.2659,
+          0.3232
+        ],
+        [
+          0.5596,
+          0.4687,
+          0.4508,
+          0.4173,
+          0.5157,
+          0.6905,
+          0.724,
+          0.5648,
+          0.444,
+          0.5762,
+          0.5166,
+          0.4917,
+          0.9097,
+          1.0,
+          0.7922,
+          0.6849,
+          0.2878,
+          0.3143
+        ],
+        [
+          0.61,
+          0.4951,
+          0.4535,
+          0.4319,
+          0.5878,
+          0.6689,
+          0.6358,
+          0.553,
+          0.5057,
+          0.5833,
+          0.5606,
+          0.5183,
+          0.7117,
+          0.7922,
+          1.0,
+          0.7737,
+          0.2626,
+          0.2748
+        ],
+        [
+          0.4332,
+          0.3453,
+          0.3138,
+          0.2966,
+          0.6002,
+          0.4831,
+          0.5053,
+          0.4506,
+          0.4226,
+          0.4794,
+          0.3587,
+          0.2913,
+          0.6034,
+          0.6849,
+          0.7737,
+          1.0,
+          0.2692,
+          0.3097
+        ],
+        [
+          0.3946,
+          0.2232,
+          0.3465,
+          0.296,
+          0.2444,
+          0.2474,
+          0.2947,
+          0.3237,
+          0.4399,
+          0.3761,
+          0.4686,
+          0.3709,
+          0.2659,
+          0.2878,
+          0.2626,
+          0.2692,
+          1.0,
+          0.6609
+        ],
+        [
+          0.3485,
+          0.1549,
+          0.2672,
+          0.2425,
+          0.1891,
+          0.235,
+          0.3117,
+          0.4483,
+          0.4279,
+          0.3705,
+          0.4009,
+          0.4132,
+          0.3232,
+          0.3143,
+          0.2748,
+          0.3097,
+          0.6609,
+          1.0
+        ]
+      ]
+    }
+  }
+}
